@@ -6,6 +6,9 @@ Security Considerations made when building this project.
 * Restrict Node to Node access 
 * encrypted EKS cluster secrets using KMS for defense in depths 
 
+Notes:
+I did not create IAM role using Terraform to maintain confidenuality with permissions with my account
+
 **Knowledge Articles**
 
 GitHub Actions:

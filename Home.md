@@ -32,3 +32,4 @@ Observability:
 
 What to improve:
 Make this cluster CIS compliant - https://github.com/awslabs/security-hardened-amis-for-eks#-overview-of-the-solution (CIS_Amazon_Linux_2023_Benchmark_Level_2) 
+Set Up Prometheus 

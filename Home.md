@@ -25,7 +25,7 @@ Compliance:
 EKS is FedRAMP complaint - https://aws.amazon.com/about-aws/whats-new/2021/04/amazon-eks-is-now-fedramp-high-compliant/
 
 Observability: 
-
+* hardening Kubernetes environments, managing deployment security, and supporting continuous monitoring
 
 What to improve:
 Make this cluster CIS compliant - https://github.com/awslabs/security-hardened-amis-for-eks#-overview-of-the-solution (CIS_Amazon_Linux_2023_Benchmark_Level_2) 

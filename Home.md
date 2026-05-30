@@ -6,32 +6,6 @@ Security Considerations made when building this project.
 * Restrict Node to Node access 
 * encrypted EKS cluster secrets using KMS for defense in depths 
 
-┌─────────────────────────────────────────────────────┐
-│                    Your VPC                         │
-│                                                     │
-│  ┌──────────────────┐      ┌──────────────────┐   │
-│  │ Private Subnet 1 │      │ Private Subnet 2 │   │
-│  │                  │      │                  │   │
-│  │  ┌────────────┐  │      │  ┌────────────┐  │   │
-│  │  │ EKS ENI    │◄─┼──────┼─►│ EKS ENI    │  │   │
-│  │  │ (Control   │  │      │  │ (Control   │  │   │
-│  │  │  Plane)    │  │      │  │  Plane)    │  │   │
-│  │  └─────▲──────┘  │      │  └──────▲─────┘  │   │
-│  │        │         │      │         │        │   │
-│  │        │ Private │      │ Private │        │   │
-│  │        │  IPs    │      │  IPs    │        │   │
-│  │        │         │      │         │        │   │
-│  │  ┌─────▼──────┐  │      │  ┌──────▼─────┐  │   │
-│  │  │ Worker     │  │      │  │ Worker     │  │   │
-│  │  │ Node       │  │      │  │ Node       │  │   │
-│  │  └────────────┘  │      │  └────────────┘  │   │
-│  └──────────────────┘      └──────────────────┘   │
-│                                                     │
-└─────────────────────────────────────────────────────┘
-         ▲
-         │ No Internet Access
-         │ (Private endpoint only)
-
 **Knowledge Articles**
 
 GitHub Actions:
@@ -46,3 +20,10 @@ Security:
 [1] https://docs.aws.amazon.com/eks/latest/userguide/sec-group-reqs.html#security-group-restricting-cluster-traffic
 [2] https://docs.aws.amazon.com/prescriptive-guidance/latest/encryption-best-practices/eks.html
 3[] https://aws.amazon.com/blogs/containers/using-eks-encryption-provider-support-for-defense-in-depth/
+
+Compliance:
+EKS is FedRAMP complaint - https://aws.amazon.com/about-aws/whats-new/2021/04/amazon-eks-is-now-fedramp-high-compliant/
+
+
+What to improve:
+Make this cluster CIS compliant - https://github.com/awslabs/security-hardened-amis-for-eks#-overview-of-the-solution (CIS_Amazon_Linux_2023_Benchmark_Level_2) 

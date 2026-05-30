@@ -6,6 +6,31 @@ Security Considerations made when building this project.
 * Restrict Node to Node access 
 * encrypted EKS cluster secrets using KMS for defense in depths 
 
+┌─────────────────────────────────────────────────────┐
+│                    Your VPC                         │
+│                                                     │
+│  ┌──────────────────┐      ┌──────────────────┐   │
+│  │ Private Subnet 1 │      │ Private Subnet 2 │   │
+│  │                  │      │                  │   │
+│  │  ┌────────────┐  │      │  ┌────────────┐  │   │
+│  │  │ EKS ENI    │◄─┼──────┼─►│ EKS ENI    │  │   │
+│  │  │ (Control   │  │      │  │ (Control   │  │   │
+│  │  │  Plane)    │  │      │  │  Plane)    │  │   │
+│  │  └─────▲──────┘  │      │  └──────▲─────┘  │   │
+│  │        │         │      │         │        │   │
+│  │        │ Private │      │ Private │        │   │
+│  │        │  IPs    │      │  IPs    │        │   │
+│  │        │         │      │         │        │   │
+│  │  ┌─────▼──────┐  │      │  ┌──────▼─────┐  │   │
+│  │  │ Worker     │  │      │  │ Worker     │  │   │
+│  │  │ Node       │  │      │  │ Node       │  │   │
+│  │  └────────────┘  │      │  └────────────┘  │   │
+│  └──────────────────┘      └──────────────────┘   │
+│                                                     │
+└─────────────────────────────────────────────────────┘
+         ▲
+         │ No Internet Access
+         │ (Private endpoint only)
 
 **Knowledge Articles**
 

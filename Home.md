@@ -4,7 +4,7 @@ Security Considerations made when building this project.
 * Scanned images for vulnerabilities
 * Deployed everything in private networking with restricted security groups. 
 * Restrict Node to Node access 
-* encrypted EKS cluster
+* encrypted EKS cluster secrets using KMS 
 
 
 **Knowledge Articles**
@@ -19,3 +19,4 @@ https://developer.hashicorp.com/terraform/language/import
 
 Security:
 [1] https://docs.aws.amazon.com/eks/latest/userguide/sec-group-reqs.html#security-group-restricting-cluster-traffic
+[2] https://docs.aws.amazon.com/prescriptive-guidance/latest/encryption-best-practices/eks.html

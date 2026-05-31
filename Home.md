@@ -30,6 +30,10 @@ EKS is FedRAMP complaint - https://aws.amazon.com/about-aws/whats-new/2021/04/am
 Observability: 
 * hardening Kubernetes environments, managing deployment security, and supporting continuous monitoring
 
+Scanning:
+I can using Trivy to scan my kubernetes configures, the application image, abd terraform files. 
+I am using SonarQube for SCA for the code. 
+
 What to improve:
 Make this cluster CIS compliant - https://github.com/awslabs/security-hardened-amis-for-eks#-overview-of-the-solution (CIS_Amazon_Linux_2023_Benchmark_Level_2) 
 Set Up Prometheus 

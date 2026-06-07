@@ -9,6 +9,9 @@ Security Considerations made when building this project.
 Notes:
 I did not create IAM role using Terraform to maintain confidenuality with permissions with my account
 
+Troubleshooting Tips
+- View cloudtrail for details errors and api operations made by terraform
+
 **Knowledge Articles**
 
 GitHub Actions:

@@ -16,6 +16,7 @@ Troubleshooting Tips
 
 GitHub Actions:
 [1] https://aws.amazon.com/blogs/security/use-iam-roles-to-connect-github-actions-to-actions-in-aws/
+[2] Argo CD https://docs.aws.amazon.com/eks/latest/userguide/argocd-projects.html
 
 Terraform:
 https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/eks_cluster

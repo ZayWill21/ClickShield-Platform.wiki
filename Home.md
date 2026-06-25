@@ -1,17 +1,51 @@
-Welcome to the ClickShield-Platform wiki!
+# Welcome to the ClickShield-Platform Wiki!
 
-Security Considerations made when building this project. 
-* Scanned images for vulnerabilities
-* Deployed everything in private networking with restricted security groups. 
-* Restrict Node to Node access 
-* encrypted EKS cluster secrets using KMS for defense in depths 
+**ClickShield-Platform** is an end-to-end DevSecOps project deploying the ClickShield phishing-detection web app on Amazon EKS with Infrastructure as Code (Terraform), automated security scanning, GitOps delivery, and full observability.
 
-Notes:
-I did not create IAM role using Terraform to maintain confidenuality with permissions with my account
+---
 
-Troubleshooting Tips
-- View cloudtrail for details errors and api operations made by terraform
+## Security Considerations
 
+The following security decisions were made when building this project:
+
+1. **Container Image Vulnerability Scanning** — All container images are scanned for vulnerabilities prior to deployment to ensure only hardened, trusted images run in the cluster.
+
+2. **Private Networking with Restricted Security Groups** — All infrastructure is deployed within private networking. Security groups are configured with least-privilege rules to restrict inbound and outbound traffic.
+
+3. **Restricted Node-to-Node Access** — Inter-node communication is restricted to prevent lateral movement within the cluster, limiting the blast radius of any potential compromise.
+
+4. **EKS Secrets Encryption with AWS KMS** — EKS cluster secrets are encrypted using AWS Key Management Service (KMS), providing defense in depth for sensitive data at rest within the Kubernetes secrets store.
+
+> **Note:** IAM roles were intentionally *not* created using Terraform to maintain confidentiality of permissions within the AWS account.
+
+---
+
+## Troubleshooting Tips
+
+- **View AWS CloudTrail** for detailed errors and API operations made by Terraform during provisioning and updates. CloudTrail provides an audit trail of all API calls, which is invaluable for diagnosing deployment failures or unexpected resource behavior.
+
+---
+
+## Security References
+
+| # | Resource | Link |
+|---|----------|------|
+| 1 | EKS Security Group Requirements — Restricting Cluster Traffic | https://docs.aws.amazon.com/eks/latest/userguide/sec-group-reqs.html#security-group-restricting-cluster-traffic |
+| 2 | AWS Encryption Best Practices for EKS | https://docs.aws.amazon.com/prescriptive-guidance/latest/encryption-best-practices/eks.html |
+| 3 | Using EKS Encryption Provider Support for Defense in Depth | https://aws.amazon.com/blogs/containers/using-eks-encryption-provider-support-for-defense-in-depth/ |
+
+---
+
+## Compliance
+
+- **FedRAMP High Compliant** — Amazon EKS is FedRAMP High compliant, meeting rigorous federal security standards.
+  - Reference: https://aws.amazon.com/about-aws/whats-new/2021/04/amazon-eks-is-now-fedramp-high-compliant/
+
+---
+
+## Observability
+
+*Section in progress — details to be added.*
 **Knowledge Articles**
 
 GitHub Actions:

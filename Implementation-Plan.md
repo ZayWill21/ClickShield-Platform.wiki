@@ -44,6 +44,6 @@ This document outlines the phased implementation plan for the ClickShield-Platfo
 
 > **Goal:** Harden infrastructure definitions and enforce runtime policies.
 
-- Add **IaC scanning** (e.g., tfsec, Checkov) to validate Terraform configurations
-- Implement **admission-control policies** (e.g., OPA Gatekeeper / Kyverno)
+- Add **IaC scanning** (e.g., tfsec) to validate Terraform configurations
+- Implement **admission-control policies** (e.g. Kyverno)
 - Enforce policies: no privileged containers, read-only root filesystem, restricted capabilities

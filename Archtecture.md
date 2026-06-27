@@ -1,1 +1,1 @@
-![Diagram](\assets\Archtecture.png)
+![Archtecture](assets/Archtecture.png)

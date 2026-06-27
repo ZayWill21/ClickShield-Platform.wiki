@@ -62,16 +62,7 @@ Security:
 [2] https://docs.aws.amazon.com/prescriptive-guidance/latest/encryption-best-practices/eks.html
 3[] https://aws.amazon.com/blogs/containers/using-eks-encryption-provider-support-for-defense-in-depth/
 
-Compliance:
-EKS is FedRAMP complaint - https://aws.amazon.com/about-aws/whats-new/2021/04/amazon-eks-is-now-fedramp-high-compliant/
 
-Observability: 
-* hardening Kubernetes environments, managing deployment security, and supporting continuous monitoring
-
-Scanning:
-I can using Trivy to scan my kubernetes configures, the application image, abd terraform files. 
-I am using SonarQube for SCA for the code. 
-
-What to improve:
-Make this cluster CIS compliant - https://github.com/awslabs/security-hardened-amis-for-eks#-overview-of-the-solution (CIS_Amazon_Linux_2023_Benchmark_Level_2) 
-Set Up Prometheus 
+## Improvements
+1. CIS Compliance — Make this cluster CIS compliant using security-hardened AMIs for EKS (CIS Amazon Linux 2023 Benchmark Level 2). Reference: https://github.com/awslabs/security-hardened-amis-for-eks#-overview-of-the-solution
+2. Prometheus — Set up Prometheus for cluster metrics collection and alerting.

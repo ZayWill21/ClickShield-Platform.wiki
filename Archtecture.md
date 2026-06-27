@@ -1,1 +1,1 @@
-![Descriptive Alt Text](assets/Arch.png)
+![Descriptive Alt Text](assets/Archtecture.png)

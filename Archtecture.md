@@ -1,1 +1,1 @@
-![Descriptive Alt Text](\assets\Archtecture.png)
+![Diagram](\assets\Archtecture.png)

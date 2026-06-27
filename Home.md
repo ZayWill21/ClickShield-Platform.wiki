@@ -52,7 +52,6 @@ The following security decisions were made when building this project:
 |---|----------|------|
 | 1 |GitHub Actions | https://aws.amazon.com/blogs/security/use-iam-roles-to-connect-github-actions-to-actions-in-aws/
 | 2 | GitHub Actions Argo CD |  https://docs.aws.amazon.com/eks/latest/userguide/argocd-projects.html
-| 3 | 
 
 | # | Resource | Link |
 |---|----------|------|

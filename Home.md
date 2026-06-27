@@ -24,7 +24,7 @@ The following security decisions were made when building this project:
 
 8. **Bounded scaling** - maxReplicas is capped deliberately; uncontrolled autoscaling on a public endpoint can amplify a request flood into excess cost and downstream API-quota exhaustion ("denial of wallet"). Rate limiting at the edge (WAF) and application layer is the recommended complement.
 
-9. Threat Modeling - A full STRIDE [threat model](https://github.com/ZayWill21/ClickShield-Platform/wiki/Threat-Model) was produced covering the edge, in-cluster workloads, the secret store, the third-party API dependency, autoscaling, the CI/CD supply chain, and the EKS control plane. Identified threats are tracked with severity and mitigation status, including residual risks accepted for the demo environment.
+9. **Threat Modeling** - A full STRIDE [threat model](https://github.com/ZayWill21/ClickShield-Platform/wiki/Threat-Model) was produced covering the edge, in-cluster workloads, the secret store, the third-party API dependency, autoscaling, the CI/CD supply chain, and the EKS control plane. Identified threats are tracked with severity and mitigation status, including residual risks accepted for the demo environment.
 
 > **Note:** IAM roles were intentionally *not* created using Terraform to maintain confidentiality of permissions within the AWS account.
 

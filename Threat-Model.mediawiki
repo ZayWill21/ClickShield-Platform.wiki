@@ -47,7 +47,7 @@
 
 === Assets (ranked) ===
 
-# <code>GOOGLE_SAFE_BROWSING_API_KEY</code> (Critical — exposed in chat, plaintext in Git)
+# <code>GOOGLE_SAFE_BROWSING_API_KEY</code> (Encrypted using KMS stored in cluster environment)
 # Integrity of deployed images (supply chain)
 # Availability of the scan service
 # AWS account credentials / Pod Identity roles

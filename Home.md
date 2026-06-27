@@ -50,23 +50,23 @@ The following security decisions were made when building this project:
 
 | # | Resource | Link |
 |---|----------|------|
-| 1 |GitHub Actions https://aws.amazon.com/blogs/security/use-iam-roles-to-connect-github-actions-to-actions-in-aws/
-| 2 | GitHub Actions Argo CD https://docs.aws.amazon.com/eks/latest/userguide/argocd-projects.html
+| 1 |GitHub Actions | https://aws.amazon.com/blogs/security/use-iam-roles-to-connect-github-actions-to-actions-in-aws/
+| 2 | GitHub Actions Argo CD |  https://docs.aws.amazon.com/eks/latest/userguide/argocd-projects.html
 | 3 | 
 
 | # | Resource | Link |
 |---|----------|------|
-| 1 | Terraform https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/eks_cluster
-| 2 | Terraform https://developer.hashicorp.com/terraform/language/backend/s3
-| 3 | Terraform https://developer.hashicorp.com/terraform/language/import
+| 1 | Terraform eks_cluster | https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/eks_cluster
+| 2 | Terraform backend | https://developer.hashicorp.com/terraform/language/backend/s3
+| 3 | Terraform import | https://developer.hashicorp.com/terraform/language/import
 
 Terraform:
 
 | # | Resource | Link |
 |---|----------|------|
-| 1 | Security https://docs.aws.amazon.com/eks/latest/userguide/sec-group-reqs.html#security-group-restricting-cluster-traffic
-| 2 | Security https://docs.aws.amazon.com/prescriptive-guidance/latest/encryption-best-practices/eks.html
-| 3 | Security https://aws.amazon.com/blogs/containers/using-eks-encryption-provider-support-for-defense-in-depth/
+| 1 | restricting-cluster-traffic | https://docs.aws.amazon.com/eks/latest/userguide/sec-group-reqs.html#security-group-restricting-cluster-traffic
+| 2 | encryption-best-practices | https://docs.aws.amazon.com/prescriptive-guidance/latest/encryption-best-practices/eks.html
+| 3 | defense-in-depth | https://aws.amazon.com/blogs/containers/using-eks-encryption-provider-support-for-defense-in-depth/
 
 ## Improvements
 1. CIS Compliance — Make this cluster CIS compliant using security-hardened AMIs for EKS (CIS Amazon Linux 2023 Benchmark Level 2). Reference: https://github.com/awslabs/security-hardened-amis-for-eks#-overview-of-the-solution

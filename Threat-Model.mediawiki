@@ -1,0 +1,204 @@
+1. System Overview & Data Flow Diagram
+                ┌──────────────────────── TB1: PUBLIC INTERNET ────────────────────────┐
+   ┌──────────┐ │  POST /api/check-url (user-supplied URL)                             │
+   │ End User │─────────────────────────────┐                                          │
+   │ (browser)│◄────────────────────────────┘  SPA assets + scan verdict               │
+   └──────────┘ │              HTTP:80 (DEMO — NO TLS)                                 │
+   (Actor)      └──────────────────────────┬───────────────────────────────────────────┘
+                                            ▼
+   ┌══════════════════ TB2: AWS ACCOUNT / VPC (us-east-1) ═══════════════════════════════┐
+   ║                                        ▼                                            ║
+   ║   ┌──────────────────────┐  provisioned by   ┌─────────────────────────┐            ║
+   ║   │ ALB (internet-facing)│◄──────────────────│ AWS LB Controller        │           ║
+   ║   │ Gateway API: alb-gw  │  (Pod Identity)   │ (kube-system) + Pod ID SA│           ║
+   ║   └──────────┬───────────┘                   └─────────────────────────┘            ║
+   ║   ┌══════════▼════════════════ TB3: EKS CLUSTER (ns: default) ════════════════════┐ ║
+   ║   ║          │ HTTP                                                               ║ ║
+   ║   ║   ┌──────▼───────────┐  /api proxy   ┌──────────────────────┐                 ║ ║
+   ║   ║   │ nginx frontend   │──────────────►│ backend API          │  reads          ║ ║
+   ║   ║   │ SPA + reverse-px │  HTTP :8001   │ Node20/Express        │────┐           ║ ║
+   ║   ║   │ Process          │◄──────────────│ POST /api/check-url   │    │           ║ ║
+   ║   ║   └──────────────────┘               │ Process               │    ▼           ║ ║
+   ║   ║         ▲                            └──────────┬───────────┘ ┌──────────────┐║ ║
+   ║   ║         │ NetworkPolicy: only                  │ HTTPS 443    │ K8s Secret   │║ ║
+   ║   ║         │ frontend→backend:8001                │ (egress)     │ GSB API key  │║ ║
+   ║   ║   ──────┴──────────────────────────────────────│───────────── │ DATA STORE   │║ ║
+   ║   ╚═════════════════════════════════════════════════│═════════════└──────────────┘╝ ║
+   ╚═══════════════════════════════════════════════════════│═════════════════════════════╝
+                                                            ▼
+                ┌──────────── TB4: 3RD-PARTY SaaS ──────────────────────┐
+                │  Google Safe Browsing API (Actor) — internet 443      │
+                └────────────────────────────────────────────────────────┘
+
+   ───────────────────────────── TB5: CI/CD SUPPLY CHAIN ─────────────────────────────
+   ┌──────────┐  push  ┌───────────────┐ build+Trivy ┌────────┐  pull   ┌──────────┐
+   │ Developer│───────►│ GitHub repo   │────────────►│  ECR   │────────►│ EKS nodes│
+   │ (Actor)  │        │ +GH Actions   │  gate→push  │ images │ (ArgoCD)│          │
+   └──────────┘        │ + clones      │             └────────┘   sync  └──────────┘
+                       │ upstream app  │
+                       └───────────────┘
+=== Trust Boundaries ===
+
+* '''TB1''' — Public internet → edge
+* '''TB2''' — AWS account / VPC perimeter
+* '''TB3''' — EKS cluster / pod network
+* '''TB4''' — Third-party SaaS (Google)
+* '''TB5''' — Software supply chain (source → image → cluster)
+
+=== Assets (ranked) ===
+
+# <code>GOOGLE_SAFE_BROWSING_API_KEY</code> (Critical — exposed in chat, plaintext in Git)
+# Integrity of deployed images (supply chain)
+# Availability of the scan service
+# AWS account credentials / Pod Identity roles
+# User-submitted URLs (low sensitivity, but SSRF vector)
+
+== STRIDE Threat Register ==
+
+=== TB1 — Edge / Public Internet ===
+
+{| class="wikitable"
+|-
+! ID !! STRIDE !! Threat !! Sev !! Mitigation
+|-
+| E1 || Info-disclosure / Tampering || '''HTTP:80 demo has no TLS''' — traffic sniffable / MITM-able || '''High''' || HTTPS:443 + ACM cert; redirect 80→443. Acceptable only as documented demo residual
+|-
+| E2 || Spoofing || <code>/api/check-url</code> is '''unauthenticated''' — anyone can call it || Med || API key / auth; WAF; document residual for demo
+|-
+| E3 || DoS || Unauthenticated endpoint → request flood || '''High''' || AWS WAF rate rule (<code>wafV2</code> on LoadBalancerConfiguration); Express throttling
+|-
+| E4 || Tampering (SSRF) || User-supplied URL — if backend ever '''fetches''' it (vs. only submitting to GSB), it's an SSRF pivot to VPC/IMDS || '''High''' || Validate scheme/host; block link-local <code>169.254.169.254</code>, RFC1918; never server-side fetch the URL
+|-
+| E5 || Info-disclosure || Open <code>internet-facing</code> ALB SG exposes more than intended || Med || <code>sourceRanges</code>/<code>securityGroupPrefixes</code> to limit ingress CIDRs
+|}
+
+=== TB3 — In-cluster workloads (frontend ↔ backend) ===
+
+{| class="wikitable"
+|-
+! ID !! STRIDE !! Threat !! Sev !! Mitigation
+|-
+| C1 || Elevation / lateral movement || Flat <code>default</code> namespace → compromised pod reaches secret-bearing backend || Med || '''Backend NetworkPolicy (implemented)''' — frontend→backend:8001 only; default-deny egress except DNS+443
+|-
+| C2 || Spoofing || nginx↔backend has no mutual auth — any allowed pod can POST to <code>:8001</code> || Low–Med || NetworkPolicy (done); for prod, mTLS/service mesh
+|-
+| C3 || Info-disclosure || nginx↔backend hop is plaintext HTTP in-cluster || Low || Acceptable in-VPC for demo; mesh mTLS for prod
+|-
+| C4 || Misconfig (silent) || EKS VPC CNI '''ignores NetworkPolicy unless enforcement enabled''' → isolation is a no-op || Med || Enable <code>vpc-cni</code> <code>enableNetworkPolicy=true</code> (or Calico); verify on <code>aws-node</code> args
+|}
+
+=== Backend Process + Secret Store (top asset) ===
+
+{| class="wikitable"
+|-
+! ID !! STRIDE !! Threat !! Sev !! Mitigation
+|-
+| S1 || Info-disclosure || '''GSB API key exposed in chat + stored plaintext in Git''' || '''Critical''' || '''Rotate the key now'''; SealedSecrets/SOPS/External Secrets; purge from Git history
+|-
+| S2 || Info-disclosure || Secret in env var → leaks via crash logs, <code>/proc</code>, error dumps || Med || Prefer mounted file; scrub logs; least-priv RBAC on the Secret
+|-
+| S3 || Elevation || <code>enforce-mountable-secrets</code> / SA misconfig (hit this session) || Resolved || SA lists the secret in <code>secrets:</code>; keep least-priv
+|-
+| S4 || Tampering || Injection via URL field (log/header/cmd injection) || Med || Strict input validation + output encoding
+|-
+| S5 || Repudiation || No audit logging of scan calls → abuse untraceable || Low || Structured access logs (no key/PII) → CloudWatch
+|}
+
+=== TB4 — Google Safe Browsing dependency ===
+
+{| class="wikitable"
+|-
+! ID !! STRIDE !! Threat !! Sev !! Mitigation
+|-
+| G1 || DoS / availability || GSB outage, quota exhaustion, or throttle breaks scanner || Med || Timeouts, backoff, circuit breaker, verdict cache, fail-safe
+|-
+| G2 || Spoofing of GSB || If TLS verify disabled, spoofed GSB returns fake "safe" || Med || Enforce outbound TLS cert validation; pin official endpoint
+|-
+| G3 || Info-disclosure (egress) || NetworkPolicy egress is CIDR-based (<code>0.0.0.0/0</code> minus private) → any public 443 reachable, not just Google || Low–Med || Egress FQDN proxy/firewall for tighter control
+|}
+
+=== Autoscaling (HPA) ===
+
+{| class="wikitable"
+|-
+! ID !! STRIDE !! Threat !! Sev !! Mitigation
+|-
+| A1 || DoS (cost amplification) || HPA converts a request flood into '''scale-to-max + GSB-quota burn + node cost''' ("denial of wallet") || '''High''' || Rate-limit endpoint (E3); conservative <code>maxReplicas</code>; billing/quota alarms
+|-
+| A2 || DoS (downstream) || Scale-up multiplies concurrent GSB calls → throttles the key for everyone || '''High''' || Client-side GSB rate limit; cache; <code>maxReplicas</code> below GSB quota
+|-
+| A3 || DoS (no metrics) || metrics-server down → HPA freezes (<code>&lt;unknown&gt;</code> targets) || Med || Monitor metrics-server; alert on <code>ScalingActive=False</code>; <code>minReplicas≥2</code>
+|-
+| A4 || Elevation || RBAC <code>patch</code> on HPA / <code>update</code> on <code>deployments/scale</code> → force max (cost) or <code>minReplicas:0</code> (outage) || Med || Least-priv RBAC; GitOps-only edits; audit drift
+|-
+| A5 || Tampering || <code>resources.requests</code> manipulation skews utilization % → runaway or suppressed scaling || Med || Version-control requests; Argo reverts drift
+|-
+| A6 || Resource exhaustion || HPA adds ''pods'' only; no node headroom → <code>Pending</code> pods / evictions || Med || Cluster Autoscaler/Karpenter + ResourceQuota/LimitRange
+|}
+
+=== TB5 — CI/CD Supply Chain ===
+
+{| class="wikitable"
+|-
+! ID !! STRIDE !! Threat !! Sev !! Mitigation
+|-
+| P1 || Tampering || Malicious commit/dependency → poisoned image deployed by Argo || Med || Trivy CRITICAL gate (have it); SonarQube SAST; branch protection + required reviews; signed commits
+|-
+| P2 || Tampering || Build does <code>git clone</code> of upstream <code>tbhvishal/ClickShield</code> → upstream compromise flows into image || Med || '''Pin to commit SHA''', not moving branch/tag; review upstream diffs
+|-
+| P3 || Elevation || Over-broad ECR push creds / GH Actions OIDC role || Med || Scope IAM to single repo; short-lived OIDC; least priv
+|-
+| P4 || Tampering || Image mutation / wrong tag deployed || Low–Med || ECR scan-on-push (have it); immutable tags; deploy by digest
+|-
+| P5 || Info-disclosure || Secrets leaking into image layers / build logs || Med || No secrets in Dockerfile/build args; gitleaks/secret-scan in CI
+|-
+| P6 || Tampering || Argo CD auto-sync from Git → a bad commit auto-deploys to cluster || Med || PR review on <code>kubernetes/manifests</code>; Argo sync windows; RBAC on Argo
+|}
+
+=== TB2 — AWS / Control Plane ===
+
+{| class="wikitable"
+|-
+! ID !! STRIDE !! Threat !! Sev !! Mitigation
+|-
+| I1 || Elevation || LB Controller Pod Identity role too broad → ALB/SG manipulation or pivot || Med || Scope IAM policy to LBC-required actions; audit assoc <code>a-z2ksd96uv0rth53a6</code>
+|-
+| I2 || Info-disclosure || EKS API endpoint exposure / public access CIDRs too wide || Med || Private endpoint + tight <code>publicAccessCidrs</code> (already private per handoff)
+|-
+| I3 || Elevation || IMDS reachable from pods → credential theft (also the SSRF target in E4) || Med || IMDSv2 hop-limit 1; Pod Identity (in use) over node-role creds; block 169.254.169.254 in NetworkPolicy egress
+|-
+| I4 || Tampering || Managed Argo CD / node-group config drift || Low || GitOps + IaC (Terraform planned); drift detection
+|}
+
+== Prioritized Remediation ==
+
+# '''S1''' — Rotate the exposed GSB API key & move the Secret out of plaintext Git ('''Critical'''). Until done, treat the key as compromised.
+# '''E3 + A1 + A2''' — Rate-limit the public endpoint (WAF + Express throttling). Highest-leverage control: kills request-flood DoS ''and'' defuses HPA cost-amplification and GSB-quota exhaustion.
+# '''E4''' — Confirm the backend never server-side-fetches the user URL (SSRF). If it does, add allow-listing + block IMDS/RFC1918.
+# '''E1''' — Plan TLS/HTTPS (ACM); document HTTP-only as an explicit demo residual risk.
+# '''C4''' — Verify NetworkPolicy enforcement is actually enabled on the VPC CNI, or C1/C2 are theatre.
+# '''P2''' — Pin the upstream clone to a SHA; keep the Trivy gate and add SAST.
+
+== Risk Register Summary (residual-risk view) ==
+
+{| class="wikitable"
+|-
+! Area !! Inherent !! Key control !! Residual (demo)
+|-
+| Secret exposure (S1) || Critical || Rotation + sealed secrets || '''High until rotated'''
+|-
+| Public DoS / cost (E3/A1/A2) || High || WAF + throttle + maxReplicas || Med
+|-
+| No TLS (E1) || High || HTTPS+ACM || '''High (accepted for demo)'''
+|-
+| SSRF (E4) || High || Input validation || Med (pending verification)
+|-
+| Lateral movement (C1) || Med || NetworkPolicy (done) || Low ''if enforcement on''
+|-
+| Supply chain (P1/P2) || Med || Trivy gate + SHA pin + SAST || Med
+|-
+| IAM over-permission (I1/P3) || Med || Least-priv scoping || Med (pending Terraform IaC)
+|}
+
+[[Category:Threat Models]]
+[[Category:ClickShield]]

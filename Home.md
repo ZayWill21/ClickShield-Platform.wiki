@@ -8,13 +8,23 @@
 
 The following security decisions were made when building this project:
 
-1. **Container Image Vulnerability Scanning** — All container images are scanned for vulnerabilities prior to deployment to ensure only hardened, trusted images run in the cluster.
+1. **Container Image Vulnerability Scanning** - All container images are scanned for vulnerabilities prior to deployment to ensure only hardened, trusted images run in the cluster.
 
-2. **Private Networking with Restricted Security Groups** — All infrastructure is deployed within private networking. Security groups are configured with least-privilege rules to restrict inbound and outbound traffic.
+2. **Private Networking with Restricted Security Groups** - All infrastructure is deployed within private networking. Security groups are configured with least-privilege rules to restrict inbound and outbound traffic.
 
-3. **Restricted Node-to-Node Access** — Inter-node communication is restricted to prevent lateral movement within the cluster, limiting the blast radius of any potential compromise.
+3. **Restricted Node-to-Node Access** - Inter-node communication is restricted to prevent lateral movement within the cluster, limiting the blast radius of any potential compromise.
 
-4. **EKS Secrets Encryption with AWS KMS** — EKS cluster secrets are encrypted using AWS Key Management Service (KMS), providing defense in depth for sensitive data at rest within the Kubernetes secrets store.
+4. **EKS Secrets Encryption with AWS KMS** - EKS cluster secrets are encrypted using AWS Key Management Service (KMS), providing defense in depth for sensitive data at rest within the Kubernetes secrets store.
+
+5. **Edge & Transport Security** - Modern Gateway API + ALB. The application is exposed via the Kubernetes Gateway API fronted by an AWS Application Load Balancer, giving a single managed, auditable ingress point.
+
+6. **Same-origin architecture** The frontend reverse-proxies /api to the backend, so the backend is never directly exposed at the edge. HTTPS termination via an ACM certificate on the ALB is planned; HTTP-only is used solely for demonstration and is documented as an explicit residual risk.
+
+7. **Resilience & Abuse Resistance** - Horizontal Pod Autoscaling. Backend and frontend scale on CPU/memory utilization to absorb legitimate load spikes, with a baseline minReplicas for availability and a capped maxReplicas.
+
+8. **Bounded scaling** - maxReplicas is capped deliberately; uncontrolled autoscaling on a public endpoint can amplify a request flood into excess cost and downstream API-quota exhaustion ("denial of wallet"). Rate limiting at the edge (WAF) and application layer is the recommended complement.
+
+9. Threat Modeling - A full STRIDE [threat model](https://github.com/ZayWill21/ClickShield-Platform/wiki/Threat-Model) was produced covering the edge, in-cluster workloads, the secret store, the third-party API dependency, autoscaling, the CI/CD supply chain, and the EKS control plane. Identified threats are tracked with severity and mitigation status, including residual risks accepted for the demo environment.
 
 > **Note:** IAM roles were intentionally *not* created using Terraform to maintain confidentiality of permissions within the AWS account.
 
@@ -42,10 +52,6 @@ The following security decisions were made when building this project:
   - Reference: https://aws.amazon.com/about-aws/whats-new/2021/04/amazon-eks-is-now-fedramp-high-compliant/
 
 ---
-
-## Observability
-
-*Section in progress — details to be added.*
 **Knowledge Articles**
 
 | # | Resource | Link |
@@ -59,7 +65,6 @@ The following security decisions were made when building this project:
 | 2 | Terraform backend | https://developer.hashicorp.com/terraform/language/backend/s3
 | 3 | Terraform import | https://developer.hashicorp.com/terraform/language/import
 
-Terraform:
 
 | # | Resource | Link |
 |---|----------|------|

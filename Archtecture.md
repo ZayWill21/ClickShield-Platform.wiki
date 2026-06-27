@@ -1,1 +1,1 @@
-![Archtecture](C:\Users\zaywill\GitHub\ClickShield-Platform\assets\Archtecture.png)
+![Archtecture](https://github.com/ZayWill21/ClickShield-Platform/blob/main/assets/Archtecture.png)
